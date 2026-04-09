@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fake Job Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>🚨 Fake Job Detection System</h1>
+</header>
+
+<div class="main-container">
+
+    <!-- LEFT SIDE IMAGE -->
+    <div class="image-section">
+        <img src="{{ url_for('static', filename='job.jpg') }}" alt="job">
+    </div>
+
+    <!-- RIGHT SIDE FORM -->
+    <div class="form-section">
+
+        <h2>Login</h2>
+        <input type="text" placeholder="Username">
+        <input type="password" placeholder="Password">
+
+        <h2>Check Job Description</h2>
+
+        <form action="/predict" method="post">
+            <textarea name="text" placeholder="Paste job description here..."></textarea>
+            <button type="submit">🔍 Predict</button>
+        </form>
+
+        {% if prediction %}
+            <div class="result {{ prediction }}">
+                {{ prediction }}
+            </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

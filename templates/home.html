@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fake Job Detection Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="dashboard-body">
+
+<div class="dashboard-shell">
+    <aside class="sidebar">
+        <div class="brand-block">
+            <p class="brand-kicker">AI Safety Suite</p>
+            <h1>JobShield</h1>
+            <p class="brand-copy">Smart fake-job screening with ML, URL trust, company checks, and guided review.</p>
+        </div>
+
+        <nav class="nav-list">
+            <a class="nav-item active" href="#overview">Overview</a>
+            <a class="nav-item" href="#analyze">Analyze Posting</a>
+            <a class="nav-item" href="#scores">Score Breakdown</a>
+            <a class="nav-item" href="#suggestions">Suggestions</a>
+        </nav>
+
+        <div class="sidebar-note">
+            <p class="mini-label">Supported Formats</p>
+            <p>Manual form, TXT, CSV, JSON</p>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <section class="hero-banner" id="overview">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <p class="hero-kicker">Fake Job Intelligence Dashboard</p>
+                <h2>Advanced screening for suspicious job posts</h2>
+                <p>
+                    Check job descriptions, recruiter links, and company details in one flow, then review percentage-based risk with practical suggestions.
+                </p>
+            </div>
+        </section>
+
+        <section class="content-panel">
+            <div class="section-head">
+                <div>
+                    <p class="mini-label">Dashboard</p>
+                    <h3>Risk Monitoring Console</h3>
+                </div>
+                <div class="status-chip">
+                    {% if result and result.used_gemini %}
+                        Gemini Assisted
+                    {% else %}
+                        Local Review Mode
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <p class="metric-label">Fake Probability</p>
+                    <p class="metric-value">{{ result.fake_percentage if result else 0 }}%</p>
+                </div>
+                <div class="metric-card">
+                    <p class="metric-label">Real Probability</p>
+                    <p class="metric-value">{{ result.real_percentage if result else 100 }}%</p>
+                </div>
+                <div class="metric-card">
+                    <p class="metric-label">Combined Risk</p>
+                    <p class="metric-value">{{ result.combined_score if result else 0 }}/100</p>
+                </div>
+                <div class="metric-card">
+                    <p class="metric-label">Current Status</p>
+                    <p class="metric-value">{{ result.prediction if result else 'Ready' }}</p>
+                </div>
+            </div>
+
+            <div class="workspace-grid">
+                <section class="panel-card form-card" id="analyze">
+                    <div class="panel-head">
+                        <div>
+                            <p class="mini-label">Input Center</p>
+                            <h4>Analyze a job posting</h4>
+                        </div>
+                    </div>
+
+                    <form action="/predict" method="post" enctype="multipart/form-data" class="job-form">
+                        <div class="grid-two">
+                            <input type="text" name="title" placeholder="Job title">
+                            <input type="text" name="company_name" placeholder="Company name">
+                            <input type="text" name="company_url" placeholder="Company or job URL">
+                            <input type="text" name="location" placeholder="Location">
+                        </div>
+
+                        <textarea name="text" placeholder="Paste job description here..." required></textarea>
+                        <textarea name="requirements" placeholder="Requirements / skills"></textarea>
+                        <textarea name="benefits" placeholder="Benefits / perks"></textarea>
+
+                        <label class="upload-box">
+                            <span>Upload TXT / CSV / JSON job data</span>
+                            <input type="file" name="job_file" accept=".txt,.csv,.json">
+                        </label>
+
+                        <button type="submit" class="primary-btn">Run Advanced Check</button>
+                    </form>
+
+                    {% if error %}
+                        <div class="error-box">{{ error }}</div>
+                    {% endif %}
+                </section>
+
+                <section class="panel-card summary-card" id="scores">
+                    <div class="panel-head">
+                        <div>
+                            <p class="mini-label">Live Summary</p>
+                            <h4>Risk breakdown</h4>
+                        </div>
+                    </div>
+
+                    <div class="breakdown-stack">
+                        <div class="breakdown-item">
+                            <div>
+                                <p class="metric-label">ML Text Analysis</p>
+                                <p class="small-copy">Suspicion based on content patterns</p>
+                            </div>
+                            <strong>{{ result.fake_percentage if result else 0 }}%</strong>
+                        </div>
+
+                        <div class="breakdown-item">
+                            <div>
+                                <p class="metric-label">Source URL Check</p>
+                                <p class="small-copy">{{ result.source_check.domain if result else 'No domain yet' }}</p>
+                            </div>
+                            <strong>{{ result.source_check.score if result else 0 }}/100</strong>
+                        </div>
+
+                        <div class="breakdown-item">
+                            <div>
+                                <p class="metric-label">Company Validation</p>
+                                <p class="small-copy">{{ result.company_check.status if result else 'Waiting' }}</p>
+                            </div>
+                            <strong>{{ result.company_check.score if result else 0 }}/100</strong>
+                        </div>
+
+                        <div class="risk-meter">
+                            <p class="metric-label">Final Warning Level</p>
+                            <div class="meter-track">
+                                <div class="meter-fill" style="width: {{ result.combined_score if result else 0 }}%;"></div>
+                            </div>
+                            <p class="small-copy">{{ result.prediction if result else 'Submit a posting to begin.' }}</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            {% if result %}
+                <div class="details-grid">
+                    <section class="panel-card">
+                        <div class="panel-head">
+                            <div>
+                                <p class="mini-label">Source and Company Review</p>
+                                <h4>Verification details</h4>
+                            </div>
+                        </div>
+
+                        <div class="detail-block">
+                            <p class="metric-label">Source Check</p>
+                            <p>{{ result.source_check.reason }}</p>
+                        </div>
+
+                        <div class="detail-block">
+                            <p class="metric-label">Company Validation</p>
+                            <p>{{ result.company_check.reason }}</p>
+                        </div>
+                    </section>
+
+                    <section class="panel-card" id="suggestions">
+                        <div class="panel-head">
+                            <div>
+                                <p class="mini-label">Next Actions</p>
+                                <h4>Suggestions</h4>
+                            </div>
+                        </div>
+
+                        <ul class="suggestion-list">
+                            {% for suggestion in result.suggestions %}
+                                <li>{{ suggestion }}</li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                </div>
+
+                <section class="panel-card">
+                    <div class="panel-head">
+                        <div>
+                            <p class="mini-label">Processed Job Data</p>
+                            <h4>Submitted information</h4>
+                        </div>
+                    </div>
+
+                    <div class="processed-grid">
+                        <div><span>Title</span><strong>{{ result.job.title or 'Not provided' }}</strong></div>
+                        <div><span>Company</span><strong>{{ result.job.company_name or 'Not provided' }}</strong></div>
+                        <div><span>URL</span><strong>{{ result.job.company_url or 'Not provided' }}</strong></div>
+                        <div><span>Location</span><strong>{{ result.job.location or 'Not provided' }}</strong></div>
+                    </div>
+                </section>
+            {% endif %}
+        </section>
+    </main>
+</div>
+
+</body>
+</html>
