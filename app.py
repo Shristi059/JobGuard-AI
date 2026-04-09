@@ -18,7 +18,7 @@ VECTORIZER_PATH = BASE_DIR / "tfidf_vectorizer.pkl"
 
 # You can paste your Gemini API key here directly if you want to keep it in code.
 # Example: GEMINI_API_KEY = "AIzaSy..."
-GEMINI_API_KEY = "AIzaSyB5J_SRvQGDAEsiCWKGd7k79IlyyidSwpw"
+GEMINI_API_KEY = ""
 if not GEMINI_API_KEY:
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 
